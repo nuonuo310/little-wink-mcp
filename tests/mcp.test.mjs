@@ -33,7 +33,7 @@ for(const args of [{},{state:"不在清单"},{state:"peek"},{state:"https://exam
 test("extra call envelope fields are rejected",async()=>{assert.equal((await call("tools/call",{name:"send_sticker",arguments:{state:labels[0]},chat:"irrelevant"})).result.isError,true);});
 test("list fails on additional inputs",async()=>{for(const args of [{state:"探头"},[],null,{url:"https://example.invalid"}])assert.equal((await run("list_stickers",args)).isError,true);});
 test("old tool names not exposed",async()=>{for(const name of ["get_sticker","check_sticker_image","check_card","preview_small_sticker"])assert.equal((await call("tools/call",{name,arguments:{}})).error.code,-32602);});
-test("UI resource matches tool descriptor and contains exact original GIF bytes",async()=>{
+test("UI resource matches tool descriptor and contains exact original sticker bytes and allowlisted MIME",async()=>{
  const t=(await list()).tools[1];const uri=t._meta.ui.resourceUri;
  assert.equal(uri,t._meta["openai/outputTemplate"]);
  const lr=(await call("resources/list")).result;assert.deepEqual(lr.resources.map(x=>x.uri),[uri]);
@@ -44,8 +44,8 @@ test("UI resource matches tool descriptor and contains exact original GIF bytes"
  const assets=JSON.parse(encoded[1]);assert.equal(assets.length,source.length);
  for(const a of assets){
   const s=source.find(i=>i.label===a.label);
-  const actual=Buffer.from(a.gif,"base64"),expected=fs.readFileSync(new URL("../little-surprises/"+s.file,import.meta.url));
-  assert.ok(actual.equals(expected));assert.equal(crypto.createHash("sha256").update(actual).digest("hex"),report.find(x=>x.id===s.id).sha256);
+  const actual=Buffer.from(a.image,"base64"),expected=fs.readFileSync(new URL("../little-surprises/"+s.file,import.meta.url));
+  assert.ok(actual.equals(expected));assert.equal(a.mime,report.find(x=>x.id===s.id).mime);assert.equal(crypto.createHash("sha256").update(actual).digest("hex"),report.find(x=>x.id===s.id).sha256);
  }
  assert.equal((await call("resources/read",{uri:"ui://other/private"})).error.code,-32602);
  assert.equal((await call("resources/read",{uri:"https://example.invalid/"})).error.code,-32602);

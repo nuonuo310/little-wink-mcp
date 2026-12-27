@@ -1,10 +1,10 @@
 // Generated dist worker is self-contained; source is intentionally independent.
 const catalog = /*__CATALOG__*/null;
 const widgetTemplate = /*__WIDGET__*/null;
-const URI = "ui://little-wink/sticker-v5.html";
-const PREVIOUS_URIS = new Set(["ui://little-wink/sticker-v1.html","ui://little-wink/sticker-v2.html","ui://little-wink/sticker-v3.html","ui://little-wink/sticker-v4.html"]);
+const URI = "ui://little-wink/sticker-v6.html";
+const PREVIOUS_URIS = new Set(["ui://little-wink/sticker-v1.html","ui://little-wink/sticker-v2.html","ui://little-wink/sticker-v3.html","ui://little-wink/sticker-v4.html","ui://little-wink/sticker-v5.html"]);
 const MIME = "text/html;profile=mcp-app";
-const SERVER = {name:"little-wink-mcp",version:"0.2.0-rc.2"};
+const SERVER = {name:"little-wink-mcp",version:"0.3.0"};
 const CAPABILITIES = {tools:{},resources:{},extensions:{"io.modelcontextprotocol/ui":{mimeTypes:[MIME]}}};
 const labels = catalog.map(s=>s.label);
 const byLabel = new Map(catalog.map(s=>[s.label,s]));
@@ -14,10 +14,10 @@ const resource = {uri:URI,name:"Little Wink",mimeType:MIME};
 const annotations = {readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false};
 const tools = [
   {name:"list_stickers",description:"查看当前可用表情及适用语境；不发送表情，不创建卡片。",inputSchema:{type:"object",properties:{},additionalProperties:false},annotations},
-  {name:"send_sticker",description:"仅在语境自然合适时发送一张原始循环小动图。state 必须是当前清单的中文名称；不要机械匹配关键词或代替必要回答。",inputSchema:{type:"object",properties:{state:{type:"string",enum:labels}},required:["state"],additionalProperties:false},annotations:{...annotations,idempotentHint:false},_meta:{ui:{resourceUri:URI},"openai/outputTemplate":URI}}
+  {name:"send_sticker",description:"仅在语境自然合适时发送一张原始小尺寸表情（静态图片或循环 GIF）。state 必须是当前清单的中文名称；不要机械匹配关键词或代替必要回答。",inputSchema:{type:"object",properties:{state:{type:"string",enum:labels}},required:["state"],additionalProperties:false},annotations:{...annotations,idempotentHint:false},_meta:{ui:{resourceUri:URI},"openai/outputTemplate":URI}}
 ];
 const safeJSON = x=>JSON.stringify(x).replace(/[<>&\u2028\u2029]/g,c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0"));
-const html = widgetTemplate.replace("/*__ASSETS__*/null",()=>safeJSON(catalog.map(({label,group,loopMs,gif,backdrop})=>({label,group,loopMs,gif,backdrop}))));
+const html = widgetTemplate.replace("/*__ASSETS__*/null",()=>safeJSON(catalog.map(({label,group,loopMs,image,mime,backdrop})=>({label,group,loopMs,image,mime,backdrop}))));
 const object=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
 const keys=(x,expected)=>object(x)&&Object.keys(x).length===expected.length&&expected.every(k=>Object.hasOwn(x,k));
 const success = structuredContent=>({content:[],structuredContent});

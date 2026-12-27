@@ -26,11 +26,12 @@ function show(result){
   if(!s||s.display!=="compact"||typeof s.state!=="string")return;
   const a=catalog.get(s.state);
   if(!a||s.label!==a.label||s.group!==a.group||s.loopMs!==a.loopMs)return;
+  if(!["image/gif","image/png","image/jpeg","image/webp"].includes(a.mime)||typeof a.image!=="string")return;
   shown=true;
   img.alt=a.label;
   img.setAttribute("data-backdrop",a.backdrop==="gray"?"gray":"transparent");
   img.addEventListener("error",()=>{img.hidden=true;},{once:true});
-  img.src="data:image/gif;base64,"+a.gif;
+  img.src="data:"+a.mime+";base64,"+a.image;
   img.hidden=false;
   notify("ui/notifications/size-changed",{height:112});
 }
@@ -48,6 +49,6 @@ window.addEventListener("message",event=>{
     img.hidden=true;img.removeAttribute("src");send({id:msg.id,result:{}});
   }
 });
-send({id:initId,method:"ui/initialize",params:{protocolVersion:"2026-01-26",appInfo:{name:"Little Wink",version:"0.2.0-rc.2"},appCapabilities:{availableDisplayModes:["inline"]}}});
+send({id:initId,method:"ui/initialize",params:{protocolVersion:"2026-01-26",appInfo:{name:"Little Wink",version:"0.3.0"},appCapabilities:{availableDisplayModes:["inline"]}}});
 })();
 </script></body></html>

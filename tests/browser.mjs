@@ -9,6 +9,7 @@ const {chromium}=require("playwright");
 const rpc=async(method,params)=>(await (await worker.fetch(new Request("http://local.invalid/mcp",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})}))).json()).result;
 const uri=(await rpc("tools/list",{})).tools[1]._meta.ui.resourceUri;
 const html=(await rpc("resources/read",{uri})).contents[0].text;
+const report=JSON.parse(fs.readFileSync(new URL("../dist-private/asset-report.json",import.meta.url)));
 const list=(await rpc("tools/call",{name:"list_stickers",arguments:{}})).structuredContent.stickers;
 const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,headless:true}:{headless:true});
 try{
@@ -36,16 +37,16 @@ try{
     await img.waitFor({state:"visible",timeout:5000});
     await img.evaluate(el=>el.decode());
     const geom=await img.evaluate(el=>({left:el.offsetLeft,top:el.offsetTop,w:el.getBoundingClientRect().width,h:el.getBoundingClientRect().height,src:el.src,naturalW:el.naturalWidth,naturalH:el.naturalHeight}));
-    assert.equal(geom.left,16);assert.equal(geom.top,0);assert.equal(geom.w,112);assert.equal(geom.h,112);assert.ok(geom.src.startsWith("data:image/gif;base64,"));
+    assert.equal(geom.left,16);assert.equal(geom.top,0);assert.equal(geom.w,112);assert.equal(geom.h,112);assert.ok(geom.src.startsWith("data:"+report.find(x=>x.id===s.id).mime+";base64,"));
     const box=await img.boundingBox();assert.ok(box);
     const hashes=new Set();
     // Sample across more than one full encoded period.
     for(let i=0;i<8;i++){
      const bytes=await page.screenshot({clip:box,animations:"allow"});
      hashes.add(crypto.createHash("sha256").update(bytes).digest("hex"));
-     await page.waitForTimeout(Math.ceil(result.structuredContent.loopMs/6));
+     await page.waitForTimeout(Math.max(25,Math.ceil(result.structuredContent.loopMs/6)));
     }
-    assert.ok(hashes.size>1,"animation pixels never changed: "+s.label);assert.deepEqual(errors,[]);
+    if(result.structuredContent.loopMs>0)assert.ok(hashes.size>1,"animation pixels never changed: "+s.label);else assert.equal(hashes.size,1,"static image pixels changed: "+s.label);assert.deepEqual(errors,[]);
     const summary={profile:profile.name,label:s.label,css:[geom.w,geom.h],left:geom.left,natural:[geom.naturalW,geom.naturalH],distinctScreenshots:hashes.size,samples:8,errors:errors.length};outcomes.push(summary);console.log(JSON.stringify(summary));
     await page.close();
   }

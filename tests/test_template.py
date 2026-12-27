@@ -1,6 +1,7 @@
-"""Zero-asset distribution self-test. All animated test fixtures exist only in a temporary directory."""
+"""Zero-asset distribution self-test. All image test fixtures exist only in a temporary directory."""
 from pathlib import Path
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -51,6 +52,12 @@ def main():
             item=dict(id=f"fixture{i}",label=label,group="合成测试",use="临时测试用途，不是发行表情",file=file)
             if i==3: item["backdrop"]="gray"
             catalog.append(item)
+        for i,(ext,fmt) in enumerate([("png","PNG"),("jpg","JPEG"),("jpeg","JPEG"),("webp","WEBP")]):
+            file=f"static{i}.{ext}"
+            im=Image.new("RGBA",(96,48),(0,0,0,0)) if fmt=="PNG" else Image.new("RGB",(96,48),(235,200,180))
+            ImageDraw.Draw(im).rectangle((10,6,50,39),fill=(60,120,180,255) if fmt=="PNG" else (60,120,180))
+            im.save(root/"little-surprises"/file,format=fmt)
+            catalog.append(dict(id=f"static{i}",label=["图片一","图片二","图片三","图片四"][i],group="合成测试",use="临时静态测试，不是发行表情",file=file))
         (root/"stickers.json").write_text(json.dumps(catalog,ensure_ascii=False),encoding="utf-8")
         run(root,PYTHON,"scripts/build.py")
         assert not (root/"dist/.openai/hosting.json").exists()
@@ -60,13 +67,16 @@ def main():
         match=re.search(r"(?:#|ℹ)\s*pass\s+(\d+)",js.stdout)
         assert match
         count=int(match.group(1))
-        for f in ("tests/build.test.py","tests/update.test.py"):
+        for f in ("tests/build.test.py","tests/update.test.py","tests/static.test.py"):
             result=run(root,PYTHON,f)
             print(result.stderr,end="")
             match=re.search(r"Ran (\d+) tests?",result.stderr)
             assert match
             count+=int(match.group(1))
         print(f"PASS {count+2}/{count+2} (two empty-template gates + regression cases)")
-    print("Test fixtures cleaned up; no GIFs or build outputs written to project.")
+        if os.environ.get("LW_BROWSER_TEST")=="1":
+            browser=run(root,"node","tests/browser.mjs")
+            print(browser.stdout,end="")
+    print("Test fixtures cleaned up; no image fixtures or build outputs written to project.")
 
 if __name__=="__main__": main()

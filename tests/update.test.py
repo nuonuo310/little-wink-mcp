@@ -105,7 +105,7 @@ class UpdateTests(unittest.TestCase):
             {k: self.new[k] for k in ("id","label","group","use")}
         ]})
         self.assertEqual(len(after["assets"]), 1)
-        actual = base64.b64decode(after["assets"][0]["gif"], validate=True)
+        actual = base64.b64decode(after["assets"][0]["image"], validate=True)
         self.assertEqual(actual, (self.root / "little-surprises/new.gif").read_bytes())
         self.assertEqual(after["assets"][0]["loopMs"], 440)
         self.assertEqual(after["sends"]["新表情"]["structuredContent"]["loopMs"], 440)

@@ -5,5 +5,12 @@
     "group": "日常",
     "use": "自然地打招呼或轻松回应问候",
     "file": "hello.gif"
+  },
+  {
+    "id": "meme",
+    "label": "惊讶",
+    "group": "日常",
+    "use": "表达惊讶或意外",
+    "file": "meme.png"
   }
 ]
