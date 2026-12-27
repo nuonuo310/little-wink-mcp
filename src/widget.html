@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<style>
+html,body{margin:0;padding:0;background:transparent!important;border:0;overflow:hidden;color-scheme:light dark}
+#slot{display:flex;align-items:flex-start;justify-content:flex-start;padding-left:16px;box-sizing:border-box;min-height:112px;width:100%}
+#sticker{display:block;width:112px;height:112px;object-fit:contain;max-width:100%;background:transparent;border-radius:0;border:0;margin:0;padding:0;image-rendering:auto}
+#sticker[data-backdrop="gray"]{background:#414142;border-radius:8px}
+#sticker[hidden]{display:none}
+</style></head>
+<body><div id="slot"><img id="sticker" alt="" hidden></div>
+<script>
+(()=>{
+"use strict";
+const assets=/*__ASSETS__*/null;
+const catalog=new Map(assets.map(s=>[s.label,s]));
+const img=document.getElementById("sticker");
+let ready=false,shown=false;
+const initId="little-wink-init";
+function send(message){if(window.parent!==window)window.parent.postMessage({jsonrpc:"2.0",...message},"*");}
+function notify(method,params){send({method,params});}
+function show(result){
+  if(shown||!result||result.isError)return;
+  const s=result.structuredContent;
+  if(!s||s.display!=="compact"||typeof s.state!=="string")return;
+  const a=catalog.get(s.state);
+  if(!a||s.label!==a.label||s.group!==a.group||s.loopMs!==a.loopMs)return;
+  shown=true;
+  img.alt=a.label;
+  img.setAttribute("data-backdrop",a.backdrop==="gray"?"gray":"transparent");
+  img.addEventListener("error",()=>{img.hidden=true;},{once:true});
+  img.src="data:image/gif;base64,"+a.gif;
+  img.hidden=false;
+  notify("ui/notifications/size-changed",{height:112});
+}
+window.addEventListener("message",event=>{
+  if(event.source!==window.parent||window.parent===window)return;
+  const msg=event.data;
+  if(!msg||msg.jsonrpc!=="2.0")return;
+  if(msg.id===initId&&msg.result&&!ready){
+    if(msg.result.protocolVersion!=="2026-01-26")return;
+    ready=true;
+    notify("ui/notifications/initialized",{});
+    notify("ui/notifications/size-changed",{height:112});
+  }else if(ready&&msg.method==="ui/notifications/tool-result"){show(msg.params);}
+  else if(ready&&msg.method==="ui/resource-teardown"&&Object.hasOwn(msg,"id")){
+    img.hidden=true;img.removeAttribute("src");send({id:msg.id,result:{}});
+  }
+});
+send({id:initId,method:"ui/initialize",params:{protocolVersion:"2026-01-26",appInfo:{name:"Little Wink",version:"0.2.0-rc.2"},appCapabilities:{availableDisplayModes:["inline"]}}});
+})();
+</script></body></html>

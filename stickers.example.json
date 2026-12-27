@@ -1,0 +1,9 @@
+[
+  {
+    "id": "hello",
+    "label": "打招呼",
+    "group": "日常",
+    "use": "自然地打招呼或轻松回应问候",
+    "file": "hello.gif"
+  }
+]

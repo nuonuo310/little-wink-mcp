@@ -1,0 +1,11 @@
+dist/
+__pycache__/
+.venv/
+*.zip
+*.tar
+.env*
+dist-private/
+build-asset-report.json
+
+# Real owner-specific Sites binding; never commit from the public template
+.openai/hosting.json

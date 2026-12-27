@@ -1,0 +1,1 @@
+{"name":"little-wink-mcp","version":"0.2.0-rc.2","private":true,"type":"module","scripts":{"build":"python3 scripts/build.py","build:private":"python3 scripts/build.py --private-test","test":"python3 tests/test_template.py","test:assets":"node --test tests/mcp.test.mjs tests/bridge.test.mjs"},"engines":{"node":">=20"}}
